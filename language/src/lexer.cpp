@@ -73,6 +73,7 @@ class Lexer{
             bool current_is_alpha {false};
             bool current_is_num {false};
             bool current_is_symbol {false};
+            bool is_not_syntax_previously {false};
             // For tracking the previous elements type
             char prev_type; // Can be a = alpha, number = n, syntax = s, 
             // Buffer to push elements back onto and vector to store results
@@ -81,11 +82,13 @@ class Lexer{
 
             // Actually extracting elements 
             for (char c: raw_data_){
-                // We want to push to buffer whatever is current if there is a space
-                if (c == ' '){
+                // Pushing to buffer when end of a segment
+                if (c == ' ' || c == '\n' || c == '\t' || c == '\r'){
                     if (buffer.size() != 0){
-                        
+                        prev_type = check_buffer(buffer, prev_type);
+                        push_token(buffer, prev_type, lexer_output);
                     }
+                    continue;
                 }
                 // Checking if the current character is alpha numeric
                 current_is_alpha = std::isalpha(static_cast<unsigned char>(c));
@@ -112,9 +115,15 @@ class Lexer{
                 } 
 
                 if (current_is_symbol){
-                    if (buffer.size() != 0 && (std::isdigit(static_cast<unsigned char>(buffer.back())) || std::isalpha(static_cast<unsigned char>(buffer.back())))){
+                    is_not_syntax_previously = (std::isdigit(static_cast<unsigned char>(buffer.back())) || std::isalpha(static_cast<unsigned char>(buffer.back())));
+                    if (buffer.size() != 0 && is_not_syntax_previously){
                         prev_type = check_buffer(buffer, prev_type);
                         push_token(buffer, prev_type, lexer_output);
+                    }
+                    // checking if it is a double symbol or not
+                    if (!is_not_syntax_previously){
+                        std::string temp{buffer.back() + c};
+                        
                     }
                     buffer.push_back(c);
                     prev_type = 's';

@@ -21,7 +21,13 @@ class Lexer{
             // Slurping file
             int slurp_result {slurp_file(path)}; // Do something with returned results...
             // Converting every element in file into token
-            int tokenizer_result {tokenizer()};
+            std::vector<Token> tokenizer_result {tokenizer()};
+
+            // Debugging
+            std::cout<< "Total num tokens: " << tokenizer_result.size() <<  "\n";
+            for (Token t: tokenizer_result){
+                std::cout<< t.value_ << "\n";
+            }
         }
 
         // This 'slurps' (reads file from disk buffer to memory quickly)
@@ -45,7 +51,7 @@ class Lexer{
         char check_buffer(const std::string& buffer, char type){
             if (type == 'a'){
                 // Checking if it is a variable or keyword
-                if (keywords.find(buffer) != keywords.end()){
+                if (keywords.contains(buffer)){
                     return 'v';
                 } else {
                     return 'k';
@@ -54,8 +60,15 @@ class Lexer{
             return type;
         }
 
+        // Pushes token to lexer_output and clears buffer
+        void push_token(std::string& buffer, char prev_type, auto& lexer_output){
+            Token newToken{buffer, prev_type, 0,0};
+            lexer_output.push_back(newToken);
+            buffer.clear();
+        }
+
         // This turns every element into a token
-        int tokenizer(){
+        std::vector<Token> tokenizer(){
             // For tracking current element  
             bool current_is_alpha {false};
             bool current_is_num {false};
@@ -68,23 +81,49 @@ class Lexer{
 
             // Actually extracting elements 
             for (char c: raw_data_){
+                // We want to push to buffer whatever is current if there is a space
+                if (c == ' '){
+                    if (buffer.size() != 0){
+                        
+                    }
+                }
                 // Checking if the current character is alpha numeric
                 current_is_alpha = std::isalpha(static_cast<unsigned char>(c));
                 current_is_num = std::isdigit(static_cast<unsigned char>(c));
                 current_is_symbol = !current_is_alpha && !current_is_num;
                 // Checking conditions for 3 different types of character 
                 if (current_is_alpha){
-                    if (buffer.size() == 0 || std::isalpha(static_cast<unsigned char>(buffer.back()))){
-                        buffer.push_back(c);
-                        prev_type = 'a';
-                    } else {
-                        check_buffer(buffer, prev_type);
+                    if (buffer.size() != 0 && !(std::isalpha(static_cast<unsigned char>(buffer.back())))){
+                        prev_type = check_buffer(buffer, prev_type);
+                        push_token(buffer, prev_type, lexer_output);
                     }
-                }
-                
-                std::cout << c;
+                    buffer.push_back(c);
+                    prev_type = 'a';
+                } 
+
+
+                if (current_is_num){
+                    if (buffer.size() != 0 && !(std::isdigit(static_cast<unsigned char>(buffer.back())))){
+                        prev_type = check_buffer(buffer, prev_type);
+                        push_token(buffer, prev_type, lexer_output);
+                    }
+                    buffer.push_back(c);
+                    prev_type = 'n';
+                } 
+
+                if (current_is_symbol){
+                    if (buffer.size() != 0 && (std::isdigit(static_cast<unsigned char>(buffer.back())) || std::isalpha(static_cast<unsigned char>(buffer.back())))){
+                        prev_type = check_buffer(buffer, prev_type);
+                        push_token(buffer, prev_type, lexer_output);
+                    }
+                    buffer.push_back(c);
+                    prev_type = 's';
+                } 
             }
-            return 0;
+            // Final buffer flush
+            prev_type = check_buffer(buffer, prev_type);
+            push_token(buffer, prev_type, lexer_output);
+            return lexer_output;
         }
 };
 

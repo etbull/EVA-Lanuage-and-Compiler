@@ -23,3 +23,9 @@ Specfic features include:
 - Broadcasting occurs where either m or n in mxn matrix is the same, with warning
 
 ## Misc Feature Choices
+- Blah Blah Blah
+
+## Lexer
+- The lexer slurps the target file, reading it from disk buffer to memory efficiently
+- It then loops over that output, creating tokens using the following rules:
+    1. 

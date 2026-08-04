@@ -62,6 +62,7 @@ class Lexer{
 
         // Pushes token to lexer_output and clears buffer
         void push_token(std::string& buffer, char prev_type, auto& lexer_output){
+            if (buffer.size() == 0){return;} // Find a better way than guarding here, good safe gaurd, shouldn't rely
             Token newToken{buffer, prev_type, 0,0};
             lexer_output.push_back(newToken);
             buffer.clear();
@@ -83,7 +84,7 @@ class Lexer{
             // Actually extracting elements 
             for (char c: raw_data_){
                 // Pushing to buffer when end of a segment
-                if (c == ' ' || c == '\n' || c == '\t' || c == '\r'){
+                if (!std::ispunct(c) && !std::isalnum(c)){
                     if (buffer.size() != 0){
                         prev_type = check_buffer(buffer, prev_type);
                         push_token(buffer, prev_type, lexer_output);
@@ -122,8 +123,11 @@ class Lexer{
                     }
                     // checking if it is a double symbol or not
                     if (!is_not_syntax_previously){
-                        std::string temp{buffer.back() + c};
-                        
+                        std::string temp{buffer.back(), c};
+                        if (!reserved_extended_symbols.contains(temp)){
+                            // previous buffer type garunteed to be symbol already
+                            push_token(buffer, prev_type, lexer_output);
+                        }
                     }
                     buffer.push_back(c);
                     prev_type = 's';

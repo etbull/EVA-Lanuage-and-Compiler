@@ -27,5 +27,10 @@ Specfic features include:
 
 ## Lexer
 - The lexer slurps the target file, reading it from disk buffer to memory efficiently
-- It then loops over that output, creating tokens using the following rules:
-    1. 
+- It then loops over that output, creating tokens
+- It creates tokens by pushing characters to a buffer, then creating a token using the buffer and then clearing it
+- It looks for alphabetic characters, and will fill the buffer with them until interrupted
+- It will also fill the buffer with numbers until interrupted
+- It only fills the buffer with single symbols before pushing it to a token, unless the symbols are in the double symbol unordered map. 
+
+## Parser

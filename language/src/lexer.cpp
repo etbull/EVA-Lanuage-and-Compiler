@@ -1,17 +1,22 @@
 #include "../include/lexer.h"
 
 // The main orchestration function
-void Lexer::lex(const std::string& path){
+std::vector<Token> Lexer::lex(const std::string& path){
     // Slurping file
     int slurp_result {slurp_file(path)}; // Do something with returned results...
     // Converting every element in file into token
     std::vector<Token> tokenizer_result {tokenizer()};
 
     // Debugging
-    std::cout<< "Total num tokens: " << tokenizer_result.size() <<  "\n";
-    for (Token t: tokenizer_result){
-        std::cout<< t.value_ << "\n";
+    bool debugging {false};
+    if (debugging){
+        std::cout<< "Total num tokens: " << tokenizer_result.size() <<  "\n";
+        for (Token t: tokenizer_result){
+            std::cout<< t.value_ << "\n";
+        }
     }
+
+    return tokenizer_result;
 }
 
 // This 'slurps' (reads file from disk buffer to memory quickly)
@@ -152,9 +157,9 @@ std::vector<Token> Lexer::tokenizer(){
 
 
 // Main function is for debugging and testing
-int main(){
+int old_main(){
 
-    bool debugging {true};
+    bool debugging {false};
 
     if (debugging){
         Lexer obj;

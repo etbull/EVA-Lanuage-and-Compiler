@@ -10,11 +10,11 @@
 #include <cctype>
 #include "../include/token.h"
 
-
 class Lexer{
     public:
         // The main orchestration function
-        void lex(const std::string& path);
+        std::vector<Token> lex(const std::string& path);
+    
     private:
         // Required Variables
         std::string raw_data_;

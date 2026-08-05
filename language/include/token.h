@@ -13,4 +13,10 @@ class Token{
         Token(std::string value, char type, int line, int column)
             : value_(std::move(value)), type_(std::move(type)), line_(line), column_(column)
         {}
+
+        // Easy print function for debugging 
+        void print(char type='v'){
+            if (type == 'v') std::cout << value_ << "\n";
+            else if (type == 't') std::cout << type_ << "\n";
+        }
 };

@@ -21,9 +21,12 @@ class Parser{
         void parse(std::vector<Token>);
     
     private:
-        std::vector<Token> lexer_output;
-        void look_forward(int);
-        void ingest_token(int);
+        std::vector<binTree> tree_;
+        std::vector<Token> lexer_output_;
+        int current_index_ {0};
+        Token look_forward(int amount);
+        void ingest_token();
         void get_expression();
+        void assignment();
 
 };

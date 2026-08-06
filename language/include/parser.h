@@ -3,9 +3,17 @@
 /*
 
 Context Free Grammer
-E = E + T | E - T | E * T | E / T | T
-T = num
 
+<Program> = <Statement List>
+<Statement List> = <Statement> | <Statement> + <Statement List>
+<Statement> = <Expression> 
+            | <Expression> + <Expression>
+            | <Expression> - <Expression>
+            | <Expression> * <Expression>
+            | <Expression> / <Expression>
+            | "print" "(" <Expression> ")"
+            | <Expression> "==" <Expression>
+<Expression> = number | Idenftifier | 
 */
 
 #include <iostream>

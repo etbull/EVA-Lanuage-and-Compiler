@@ -4,16 +4,15 @@
 
 Context Free Grammer
 
-<Program> = <Statement List>
-<Statement List> = <Statement> | <Statement> + <Statement List>
-<Statement> = <Expression> 
-            | <Expression> + <Expression>
-            | <Expression> - <Expression>
-            | <Expression> * <Expression>
-            | <Expression> / <Expression>
-            | "print" "(" <Expression> ")"
-            | <Expression> "==" <Expression>
-<Expression> = number | Idenftifier | 
+P -> S P | epsilon
+S -> I = E; | if ( E ) { P } else { p }
+            | if ( E ) { P } 
+            | while ( E ) { P } 
+            | E;
+E -> C (('+' | '-') C)*
+C -> T (('*' | '/') T)*
+T -> I | N | '(' E ')'
+
 */
 
 #include <iostream>
@@ -26,7 +25,7 @@ Context Free Grammer
 
 class Parser{
     public:
-        void parse(std::vector<Token>);
+        void parse(std::vector<Token>& tokens);
     
     private:
         std::vector<binTree> tree_;

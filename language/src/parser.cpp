@@ -1,17 +1,17 @@
 #include "../include/parser.h"
 
-void Parser::parse(std::vector<Token> lexer){
-    lexer_output_ = lexer;
-    ingest_token();
+void Parser::parse(std::vector<Token>& tokens){
+    lexer_output_ = tokens;
+    while (current_index_ < lexer_output_.size()){
+        ingest_token();
+    }
 }
 
 void Parser::ingest_token(){
     Token token = lexer_output_[current_index_];
     // Looking ahead to determine if the token is an assignment
     Token next_token = look_forward(1);
-    if (token.type_ == 'v' && next_token.value_ == "="){
-        assignment();
-    }
+    current_index_++;
 }
 
 void Parser::assignment(){

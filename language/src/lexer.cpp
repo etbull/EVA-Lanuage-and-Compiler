@@ -6,7 +6,7 @@ std::vector<Token> Lexer::lex(const std::string& path){
     int slurp_result {slurp_file(path)}; // Do something with returned results...
     // Converting every element in file into token
     std::vector<Token> tokenizer_result {tokenizer()};
-
+    
     // Debugging
     bool debugging {false};
     if (debugging){
@@ -50,20 +50,19 @@ char Lexer::check_buffer(const std::string& buffer, char type){
 }
 
 // Pushes token to lexer_output and clears buffer
-void Lexer::push_token(std::string& buffer, char prev_type, std::vector<Token>& lexer_output){
+void Lexer::push_token(std::string& buffer, std::vector<Token>& lexer_output){
     if (buffer.size() == 0){return;} // Find a better way than guarding here, good safe gaurd, shouldn't rely
-    Token newToken{buffer, prev_type, 0,0}; // To add line + column logic
+    Token newToken{buffer, 0,0}; // To add line + column logic
 
     lexer_output.push_back(newToken);
     buffer.clear();
 }
 
 // Checks if empty segment and if so skips adding it as a token
-bool Lexer::if_empty_segment(char c, std::string& buffer, char prev_type, std::vector<Token>& lexer_output){
+bool Lexer::if_empty_segment(char c, std::string& buffer, std::vector<Token>& lexer_output){
     if (!std::ispunct(c) && !std::isalnum(c)){
         if (buffer.size() != 0){
-            prev_type = check_buffer(buffer, prev_type);
-            push_token(buffer, prev_type, lexer_output);
+            push_token(buffer, lexer_output);
         }
         return true;
     }
@@ -71,47 +70,41 @@ bool Lexer::if_empty_segment(char c, std::string& buffer, char prev_type, std::v
 }
 
 // Turns symbols in the buffer into tokens 
-void Lexer::check_for_symbol(bool& current_is_symbol, bool& not_syntax_previously, std::string& buffer, char& prev_type, std::vector<Token>& lexer_output, char c){
+void Lexer::check_for_symbol(bool& current_is_symbol, bool& not_syntax_previously, std::string& buffer, std::vector<Token>& lexer_output, char c){
     if (current_is_symbol){
         not_syntax_previously = (std::isdigit(static_cast<unsigned char>(buffer.back())) || std::isalpha(static_cast<unsigned char>(buffer.back())));
         if (buffer.size() != 0 && not_syntax_previously){
-            prev_type = check_buffer(buffer, prev_type);
-            push_token(buffer, prev_type, lexer_output);
+            push_token(buffer, lexer_output);
         }
         // checking if it is a double symbol or not
         if (!not_syntax_previously){
             std::string temp{buffer.back(), c};
             if (!reserved_extended_symbols.contains(temp)){
                 // previous buffer type garunteed to be symbol already
-                push_token(buffer, prev_type, lexer_output);
+                push_token(buffer, lexer_output);
             }
         }
         buffer.push_back(c);
-        prev_type = 's';
     } 
 }
 
 // Turns alphabetic characters in the buffer into tokens
-void Lexer::check_for_alpha(bool current_is_alpha, std::string& buffer, char& prev_type, std::vector<Token>& lexer_output, char c){
+void Lexer::check_for_alpha(bool current_is_alpha, std::string& buffer, std::vector<Token>& lexer_output, char c){
     if (current_is_alpha){
         if (buffer.size() != 0 && !(std::isalpha(static_cast<unsigned char>(buffer.back())))){
-            prev_type = check_buffer(buffer, prev_type);
-            push_token(buffer, prev_type, lexer_output);
+            push_token(buffer, lexer_output);
         }
         buffer.push_back(c);
-        prev_type = 'a';
     } 
 }
 
 // Turns numeric characters in the buffer into tokens 
-void Lexer::check_for_num(bool current_is_num, std::string& buffer, char& prev_type, std::vector<Token>& lexer_output, char c){
+void Lexer::check_for_num(bool current_is_num, std::string& buffer, std::vector<Token>& lexer_output, char c){
     if (current_is_num){
         if (buffer.size() != 0 && !(std::isdigit(static_cast<unsigned char>(buffer.back())))){
-            prev_type = check_buffer(buffer, prev_type);
-            push_token(buffer, prev_type, lexer_output);
+            push_token(buffer, lexer_output);
         }
         buffer.push_back(c);
-        prev_type = 'n';
     } 
 }
 
@@ -122,8 +115,6 @@ std::vector<Token> Lexer::tokenizer(){
     bool current_is_num {false};
     bool current_is_symbol {false};
     bool not_syntax_previously {false};
-    // For tracking the previous elements type
-    char prev_type; // Can be a = alpha, number = n, syntax = s, 
     // Buffer to push elements back onto and vector to store results
     std::vector<Token> lexer_output;
     std::string buffer;
@@ -131,7 +122,7 @@ std::vector<Token> Lexer::tokenizer(){
     // Actually extracting elements 
     for (char c: raw_data_){
         // Pushing to buffer when end of a segment
-        if (if_empty_segment(c, buffer, prev_type, lexer_output)){
+        if (if_empty_segment(c, buffer, lexer_output)){
             continue;
         }
         // Checking if the current character is alpha numeric
@@ -140,17 +131,16 @@ std::vector<Token> Lexer::tokenizer(){
         current_is_symbol = !current_is_alpha && !current_is_num;
 
         // Checking conditions for 3 different types of character 
-        check_for_alpha(current_is_alpha, buffer, prev_type, lexer_output, c);
+        check_for_alpha(current_is_alpha, buffer, lexer_output, c);
 
-        check_for_num(current_is_num, buffer, prev_type, lexer_output, c);
+        check_for_num(current_is_num, buffer, lexer_output, c);
 
-        check_for_symbol(current_is_symbol, not_syntax_previously, buffer, prev_type, lexer_output, c);
+        check_for_symbol(current_is_symbol, not_syntax_previously, buffer, lexer_output, c);
 
     }
     // Final buffer flush
     if (buffer.size() != 0){
-        prev_type = check_buffer(buffer, prev_type);
-        push_token(buffer, prev_type, lexer_output);
+        push_token(buffer, lexer_output);
     }
     return lexer_output;
 }
